@@ -105,3 +105,55 @@ python depth.py EcoliK12-MG1655_simulated.fasta
 python depth.py NC_037282.1.fasta
 
 This produces the output files reference_mutated_30x_reads.fasta
+
+A couple of key parameters were then tested on these fasta files to confirm the code was succesfull.
+
+Firstly a confirmation of the amount of read generated.
+
+To determine the expected number of reads the calculation genome length multiplied by 30 and then divided by 100 was done giving:
+
+Expected reads:
+
+NC_037282.1: 611505
+
+EcoliK12-MG1655: 1392497
+
+Then as each read has a unique header the number of headers was counted using the code:
+
+grep -c '^>' NC_037282.1_mutated_30x_reads.fasta
+
+grep -c '^>' EcoliK12-MG1655_simulated_mutated_30x_reads.fasta
+
+Giving the observed reads as:
+
+NC_037282.1: 611505
+
+EcoliK12-MG1655: 1392497
+
+As this calculation takes into account the reads being 100 base pairs long the observed matching the excepted also confirms all reads are prefect 100 base pair reads.
+
+Potnetial issue is whilst it does take random reads it doesnt confirm each base is going to have 30 reads, aka one my have 35 and the other 25. Can confirm with mapping (expand more on this)
+
+
+Mapping:
+
+Once the 30x depth reads were generated they were then mapped to the original reference genome and the variant caller bcftools was used to detect variants.
+
+minimap2 -a -x sr NC_037282.1.fasta NC_037282.1_mutated_30x_reads.fasta | samtools view -h -F 0x900 - | samtools sort -O bam > NC_037282.1_mapped_reads.bam
+
+bcftools mpileup -Ou -f NC_037282.1.fasta NC_037282.1_mapped_reads.bam | bcftools call -vc -Ov > NC_037282.1_variants.vcf
+
+samtools index NC_037282.1_mapped_reads.bam
+
+samtools tview NC_037282.1_mapped_reads.bam NC_037282.1.fasta
+
+
+
+minimap2 -a -x sr EcoliK12-MG1655_simulated.fasta EcoliK12-MG1655_simulated_mutated_30x_reads.fasta | samtools view -h -F 0x900 - | samtools sort -O bam > EcoliK12-MG1655_simulated_mapped_reads.bam
+
+bcftools mpileup -Ou -f EcoliK12-MG1655_simulated.fasta EcoliK12-MG1655_simulated_mapped_reads.bam | bcftools call -vc -Ov > EcoliK12-MG1655_simulated_variants.vcf
+
+samtools index EcoliK12-MG1655_simulated_mapped_reads.bam
+
+samtools tview EcoliK12-MG1655_simulated_mapped_reads.bam EcoliK12-MG1655_simulated.fasta
+
