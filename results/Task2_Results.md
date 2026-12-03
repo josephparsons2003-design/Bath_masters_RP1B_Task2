@@ -1,20 +1,26 @@
-Simulation:
+Task 2 - Simulation and Pipeline Results and Evaluation:
+
+1. Simulation
 
 Mutations:
 
-mutations.py was applied to two genomes, NC_037282.1.fasta and Ecolik12-MG1655.fasta, via command terminal. As Ecolik12-MG1655.fasta is used again in the pipeline, for this exercise it was renamed to Ecolik12-MG1655_simulated.fasta for ease in differentiating them.
+The Python script mutations.py was applied to two genomes, NC_037282.1.fasta and Ecolik12-MG1655.fasta, to simulate genetic mutations. Because the Ecolik12-MG1655 genome is used again in the real-world data analysis, a copy was renamed Ecolik12-MG1655_simulated.fasta to make them easier to distinguish.
+
+The purpose of mutations.py was to add 300 SNPs and 20 random insertions or deletions (indels at varying lengths between 1 and 10 base pairs.
 
 The code used was:
 
 python mutations.py EcoliK12-MG1655_simulated.fasta
 
-&
-
 python mutations.py NC_037282.1.fasta
 
-Tests:
+For each genome, a mutated FASTA file and two text files were generated containing information on SNPs and indels, including their genomic positions, nucleotides and type. 
 
-To confirm 300 SNPs and 20 Indels were added to the genomes the output files reference_SNP.txt and reference_Indel.txt were analysied using the commands below to measure the length in lines.
+
+
+Mutation Validation:
+
+To confirm the correct number of mutations were added to the genomes, the number of lines in the output SNP and Indel text files was counted using these commands:
 
 wc -l EcoliK12-MG1655_simulated_SNP.txt
 
@@ -24,120 +30,90 @@ wc -l NC_037282.1_SNP.txt
 
 wc -l NC_037282.1_Indel.txt
 
-Counts of 301 for the SNPs text files and 21 for the indel files was the outputs, lining up with the number of expected SNPs and Indels plus a header.
+The SNP files contained 301 lines, whilst both indel files contained 21 lines. This aligns with the expectation of 300 SNPs and 20 indels plus a header.
 
-This confirms the mutations are present in there respective text files but not necessarily in the mutated_genome.fasta. To assess whether the indels had been incorporated into the genome a simple calculation was done on the mutated genome fasta, Mutated genome length = Original genome length + Insertion - Deletions. 
+This confirmed the expected number of mutations had been recorded, but not whether they had been incorporated into the mutated genome FASTA files.
 
-Running in command line:
+Following this, indel incorporation was assessed based on the length of the mutated genome using the following equation:
+
+Mutated genome length = Original genome length + Total inserted bases - Total deleted bases
+
+The lengths of the original reference genome bases were calculated with the following commands:
 
 grep -v '^>' EcoliK12-MG1655_simulated.fasta | tr -d '\n' | wc -c
 
 grep -v '^>' NC_037282.1.fasta | tr -d '\n' | wc -c
 
-On the original genomes gave lengths of:
+The grep command removes the FASTA headers, tr removes newline characters, and then the total number of nucleotides is counted with wc -c.
 
-NC_037282.1: 2038340
+This gave lengths of 2,038,340 bp for NC_037282.1 and 4,641,652 bp for Ecolik12-MG1655.
 
-Ecolik12-MG1655: 4641652
-
-
-Running:
+The total number of bases inserted was then counted from the indel text files:
 
 awk '$2 == "insertion" {sum += length($4)} END {print sum}' EcoliK12-MG1655_simulated_Indel.txt
 
 awk '$2 == "insertion" {sum += length($4)} END {print sum}' NC_037282.1_Indel.txt
 
-and 
+And then similarly, the total number of deleted bases is calculated with:
 
 awk '$2 == "deletion" {sum += length($3)} END {print sum}' EcoliK12-MG1655_simulated_Indel.txt
 
 awk '$2 == "deletion" {sum += length($3)} END {print sum}' NC_037282.1_Indel.txt
 
-On the Indel text files game the length of the insertions and deletions
+The results showed EcoliK12-MG1655 had 62 inserted bases and 58 deleted bases, whereas NC_037282.1 had 54 inserted bases and 47 deleted bases.
 
-NC_037282.1:
+These values were then used to calculate the expected mutated genome length, giving 4,641,656 bp for EcoliK12-MG1655 and 2,038,347 bp for NC_037282.1. The actual lengths were then calculated using:
 
-Insertion Length: 54 /
-Deletion Length: 47
+grep -v '^>' NC_037282.1_mutated.fasta | tr -d '\n' | wc -c
 
-Ecolik12-MG1655:
+grep -v '^>' EcoliK12-MG1655_simulated_mutated.fasta | tr -d '\n' | wc -c
 
-Insertion Length: 62 /
-Deletion Length: 58
+For both genomes, the observed lengths matched the expected lengths, showing that the change in genome length was consistent with the added indels.
 
-Upon doing the above calculation the expected mutated genome lengths are:
+To confirm indels were no longer than 10 base pairs, the indel text files were visually inspected, given the low number present. Upon inspection, no indels were longer than 10 base pairs, as expected.
 
-NC_037282.1: 2038347
-
-Ecolik12-MG1655: 4641656
-
-Using:
-
-grep -v '^>' reference_mutated.fasta | tr -d '\n' | wc -c
-
-On the mutated genomes gave lengths of:
-
-NC_037282.1: 2038347
-
-Ecolik12-MG1655: 4641656
-
-Matching the expected outcome.
-
-To confirm indels were no longer than 10 base pairs long the Indel.txt files were visually inspected, due to the low number of them present. Upon inspection there is no Indel longer than 10 base pairs aligning with what was expected.
-
-To confirm SNPs are different from the reference, e.g. no A to A mutations, the code below was ran:
+Finally, to ensure SNPs were different from the reference, e.g. no A to A mutations, the code below was run:
 
 awk 'NR > 1 && $2 == $3' NC_037282.1_SNP.txt
 
 awk 'NR > 1 && $2 == $3' EcoliK12-MG1655_simulated_SNP.txt
 
-Producing no outputs showing no SNPs where the reference base is the same as the mutated base.
+These commands ignored the header and compared the reference base with the alternative base. Both sections of code produced no output, confirming that no SNPs had identical reference and alternative nucleotides.
 
-This testing confirms the indels are within the correct length boundaries and have been incorporated into the new mutated genome. It also confirms all the SNPs are different from the reference base.
+These tests validated that the mutation script generated the expected number of mutations, that these mutations aligned with the brief requirements, and that the change in genome length was consistent with the simulated indels. What was not validated here was the correct incorporation of these mutations at their recorded genomic positions, as well as the incorporation of SNPs. This was because later mapping and variant-calling steps were used to align reads and then identify whether these mutations had been incorporated. One limitation of this validation method, however, is that if not all mutations are detected, it would be unclear whether this is due to poor alignment and variant calling or to missing simulated mutations that were not incorporated into their respective mutated genomes. A potential future method could align the mutated genome directly to the reference and check for SNPs and indels; this way, reliance would be on ground truth generated by the code rather than on algorithmic techniques that can make mistakes.
 
 
 Depth:
 
-After producing the two mutated.fasta files, depth.py was used to generate perfect 100 bp reads at 30x depth. This was done with the following code 
+After adding the genetic mutations, the Python script depth.py was used to generate perfect, single-end reads of 100 bp at an approximate depth of 30x. This script used the mutated FASTA files generated by mutations.py as input:
 
-python depth.py EcoliK12-MG1655_simulated.fasta
+python depth.py EcoliK12-MG1655_simulated_mutated.fasta
 
-python depth.py NC_037282.1.fasta
+python depth.py NC_037282.1_muatated.fasta
 
-This produces the output files reference_mutated_30x_reads.fasta
+This produced output FASTA files containing the simulated reads and a header for each one.
 
-A couple of key parameters were then tested on these fasta files to confirm the code was succesfull.
+Depth Validation:
 
-Firstly a confirmation of the amount of read generated.
+To determine if the correct number of reads had been generated, first the expected number of reads was calculated with the following equation:
 
-To determine the expected number of reads the calculation genome length multiplied by 30 and then divided by 100 was done giving:
+Expected number of reads = (Genome length * Sequence Depth) / Read length
 
-Expected reads:
+This gave expected reads of 611,505 for NC_037282.1 and 1,392,497 for EcoliK12-MG1655, assuming all reads are 100 bp long and an average sequencing depth of 30x.
 
-NC_037282.1: 611505
-
-EcoliK12-MG1655: 1392497
-
-Then as each read has a unique header the number of headers was counted using the code:
+To confirm the expected reads matched the observed reads, the number of headers in each FASTA file was counted, as each one represented a single read:
 
 grep -c '^>' NC_037282.1_mutated_30x_reads.fasta
 
 grep -c '^>' EcoliK12-MG1655_simulated_mutated_30x_reads.fasta
 
-Giving the observed reads as:
+For both genomes, the number of reads matched the expected number, indicating 30x sequence depth and 100 bp reads.
 
-NC_037282.1: 611505
-
-EcoliK12-MG1655: 1392497
-
-As this calculation takes into account the reads being 100 base pairs long the observed matching the excepted also confirms all reads are prefect 100 base pair reads.
-
-Potnetial issue is whilst it does take random reads it doesnt confirm each base is going to have 30 reads, aka one my have 35 and the other 25. Can confirm with mapping (expand more on this)
-
+One important potential limitation of this code is the random start points of reads. This was done to simulate real sequencing data, which makes it a 'better' simulation of real data. However, if perfect 30x depth is needed across the entire genome, this code most likely will not achieve it; the random nature will result in genomic positions having coverage higher or lower than the 30x target. Another issue, if trying to make the simulation as realistic as possible, is the lack of sequencing errors, paired-end reads, and base quality scores. However, for use as a ground truth to compare two variant callers, it is more than viable.
 
 Mapping:
 
-Once the 30x depth reads were generated they were then mapped to the original reference genome and the variant caller bcftools was used to detect variants using the following code:
+After simulating the reads, the mutated reads were aligned to the original reference genomes using Minimap2. SAMtools was then used to generate sorted BAM files, which BCFtools could then use to identify variants. This was done with the following code:
 
 minimap2 -a -x sr NC_037282.1.fasta NC_037282.1_mutated_30x_reads.fasta | samtools view -h -F 0x900 - | samtools sort -O bam > NC_037282.1_mapped_reads.bam
 
@@ -147,21 +123,25 @@ minimap2 -a -x sr EcoliK12-MG1655_simulated.fasta EcoliK12-MG1655_simulated_muta
 
 bcftools mpileup -Ou -f EcoliK12-MG1655_simulated.fasta EcoliK12-MG1655_simulated_mapped_reads.bam | bcftools call -vc -Ov > EcoliK12-MG1655_simulated_variants.vcf
 
-The variants.vcf files were then compared to the Indel.txt and SNP.txt files to determine the precision and recall of bcftools.
-Firstly the SNPs were compared. To do this the SNP.txt files and variant.vcf files were converted into text files with the same format using the code:
+The output VCF files were compared against the simulated SNP and indel text files to assess the quality of the called variants.
 
-awk 'NR > 1 {print $1+1, $2, $3}' NC_037282.1_SNP.txt | > NC_037282.1_simulated_snps.txt
+BCFtools Evaluation:
+
+To compare the SNP text files and the VCF files, both were converted into new text files with consistent formatting containing position, reference base and alternative base. This made downstream Unix analysis significantly easier.
+
+To do this, the positions in the SNP text files had to be shifted by one, as the mutation script recorded genome positions starting at 0 whereas VCF positions start at 1. This was done with the following code:
+
+awk 'NR > 1 {print $1+1, $2, $3}' NC_037282.1_SNP.txt > NC_037282.1_simulated_snps.txt
 
 awk 'NR > 1 {print $1+1, $2, $3}' EcoliK12-MG1655_simulated_SNP.txt > EcoliK12-MG1655_simulated_snps.txt
 
-This removes the header, adds 1 to the genomic positions as the original dictionary stored the position with a zero based approach, and retains the reference base and alternative base.
-The same principle was applied to the VCF files using the code:
+After this, the SNP variants were then extracted from the VCF files:
 
 bcftools view -v snps -H NC_037282.1_variants.vcf | awk '{print $2, $4, $5}' > NC_037282.1_called_snps.txt
 
 bcftools view -v snps -H EcoliK12-MG1655_simulated_variants.vcf | awk '{print $2, $4, $5}' > EcoliK12-MG1655_simulated_called_snps.txt
 
-resulting in same formatted text files, these files were then sorted alphabetically and compared using the command comm, to detect correctly identified SNPs, missed SNPs and false positive SNPs:
+The new text files were then compared using the comm command to calculate the number of correctly identified SNPs, any SNPs missed, and any detected SNPs not added by the simulation (False Positive):
 
 comm -12 <(sort NC_037282.1_simulated_snps.txt) <(sort NC_037282.1_called_snps.txt) | wc -l
 
@@ -175,62 +155,229 @@ comm -23 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simul
 
 comm -13 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simulated_called_snps.txt) | wc -l
 
-For NC_037282.1 the results were as followed:
+For NC_037282.1, the results were 300 correctly identified SNPs, 0 missed SNPs and 3 false positives. EcoliK12-MG1655, on the other hand, had 294 correctly identified SNPs, 6 missed SNPs and 8 false positives. From this data, the precision and recall can be calculated for BCFtools on both genomes with the following calculations:
 
-Correctly Identified SNPs: 300
+Recall = (Correct SNPs / (Correct SNPs * Missed SNPs)) * 100
 
-Missed SNPs: 0
+Precision = (Correct SNPs / (Correct SNPs * False Positives)) * 100
 
-False Positive SNPs: 3
+This gives a 99.01% precision rate and 100% recall rate on NC_037282.1 vs 97.35% precision rate and 98.00% recall rate on EcoliK12-MG1655. Making for an average precision of 98.18% and an average recall of 99%. This shows BCFtools has very high precision and recall; however, there is variation between the datasets. This variation may be explained by the larger size of EcoliK12-MG1655, which has over twice as many reads that needed mapping compared to NC_037282.1.
 
-For EcoliK12-MG1655 the results were:
-
-Correctly Identified SNPs: 294
-
-Missed SNPs: 6
-
-False Positive SNPs: 8
-
-For indels a different approach was used, as there was only 20 expected per mutated genome. The approach used was manual comparison using tview, Indel.txt files and variant.vcf files. To do this the BAM files were first indexed and then tview was ran:
+Because the number of simulated indels was small, manual comparison of the indels using the index text files, VCF files, and alignment with tview was done. To start, the BAM files generated from SAMtools were indexed:
 
 samtools index NC_037282.1_mapped_reads.bam
 
-samtools tview NC_037282.1_mapped_reads.bam NC_037282.1.fasta
-
 samtools index EcoliK12-MG1655_simulated_mapped_reads.bam
+
+The aligned reads were then visualised using:
+
+samtools tview NC_037282.1_mapped_reads.bam NC_037282.1.fasta
 
 samtools tview EcoliK12-MG1655_simulated_mapped_reads.bam EcoliK12-MG1655_simulated.fasta
 
-Each indel position in the respective Indel.txt folder was identified and then viewed using tview to confirm if the correct insertion and deletion was present. 19 of 20 indels were identified in NC_037282.1, with the one missing insertion being present in 10 of the 31 reads mapped at the expected position. This may be down to the relative repetitive region it is located in. The remaining 19 indels were correctly identified as insertion and deletions and there lengths and bases invloved were also called correctly.
+The position of each indel was then investigated to determine whether the correct insertion or deletion had been identified and whether it matched the correct nucleotide sequence and length.
 
-Shifting to EcoliK12-MG1655, here all 20 indels were successfully called. In all the called indels in both sequences they were identified at the expected position containing the correct nucleotide sequences.
+In NC_037282.1, BCFtools successfully called 19 out of 20 indels, giving a 95% recall rate. Using tview to investigate the position of the unidentified indel, an insertion at position 97063, revealed that 10 of the 31 mapped reads did show the correct insertion; however, this was not enough for BCFtools to call it as a variant. As demonstrated earlier, it is unusual for only 10 of 31 reads to support this insertion, since the reads are simulated with no error. One explanation is that the indel lies in a highly repetitive region, leading to ambiguity about where the read belongs. In the simulated EcoliK12-MG1655 data, all 20 indels were successfully identified, throwing doubt on the previous conclusion that BCFtools performs worse on this data due to it being much larger in size. Overall, this still shows the quality of BCFtools on the simulated data, but further analysis should be done comparing its ability to work on much larger, more computationally complex datasets.
 
+2. Pipeline:
 
-Pipeline:
+After this a pipeline was created snippy_bcftools.py. This pipeline maps reads to a reference genome and runs two variant callers, snippy and bcftools. The outputs of these is combined into a vcf file with a added trust score based on if the variant is detected by one or both callers. 
 
-After this a pipeline was created snippy_bcftools.py. This pipeline maps reads to a reference genome and runs two variant callers, snippy and bcftools. The outputs of these is combined into a vcf file with a added trust score based on if the variant is detected by one or both callers. Snippy runs with fastq data meaning the pipeline needs a the read data to be in fastq format. 
+Attempting to run snippy using fasta files kept failing despite the github documentation indicating fasta is an accepted format, to get round this the simulated data had to be converted first into fastq format. 
+
 First the simulated data was converted into a fastq format with the command:
 
 seqtk seq -F 'I' NC_037282.1_mutated_30x_reads.fasta > NC_037282.1_mutated_30x_reads.fastq
 
 seqtk seq -F 'I' EcoliK12-MG1655_simulated_mutated_30x_reads.fasta > EcoliK12-MG1655_simulated_mutated_30x_reads.fastq
 
-This assigns every read a Phred quality score of 40.
+This assigns every read a Phred quality score of 40. As these reads were simulated there was no sequencing errors and this is why 40 was chosen.
 After this the new fastq files were then run through the pipeline using the commands:
 
 python snippy_bcftools.py NC_037282.1.fasta NC_037282.1_mutated_30x_reads.fastq
 
 python snippy_bcftools.py EcoliK12-MG1655_simulated.fasta EcoliK12-MG1655_simulated_mutated_30x_reads.fastq
 
-This produces a new snippy directories and BAM files, more importantly it produces VCF files and a combined VCF file with trust scores.
+This produces new snippy directories and BAM files, more importantly it produces VCF files and a combined VCF file with trust scores.
 
-The combined VCF files were then analysed to see if they provided better precision and accuracy than using one alone.
+These VCF files were then analysed to see if they provided better precision and accuracy than using one alone.
 
-Looking first at NC_037282.1_combined.vcf one of the first places to look is if the missing indel from using bcftools alone was identified this time round and if both callers still identifed the fale positve SNPs. Once again this indel was not identiofed by eithert caller. Both callers infact called all of the variants correctly, looking at the combined vcf file a few positions both callers identifying a variant but outputting it in a different way. After analysing this data it is clear this is not due to different variants being called but difference in the output, to stop this with future code normalisation steps should be taken for both these variant callers. There are a few variants which only bcftools identifies, upon comparison with the indel and snp.txt files these variants are expeceted. This means snippy missed some variants (code to get exact numbers) and called the same false positive SNP bcftools called. This implys the combined vcf is no better than using bcftools alone and using snippy alone is worse.
+Firstly the simulated data vcfs were tested against the original SNP and Indel dictionaries similarly to the step before to see if adding the artificial quality score effects the variant callers. The code used was:
 
-The same applies for the simulated EcoliK12-MG1655 data, same variants not combining due to the differences in how they are displayed. This data has more missing SNPs than the NC_037282.1 data when ran with just bcftools however using this combined pipeline did not improve thew precison with snippy not calling any of the missed variants and all of the false positve ones. snippy also failed to idenfify one of the indels ligning up with the previous conclusion that the combined vcf is not better than just using bcftools.
+bcftools view -v snps -H NC_037282.1_part2_bcftools_variants.vcf | awk '{print $2, $4, $5}' > NC_037282.1_part2_called_bcftools_snps.txt
 
-Looking at the real EcoliK12-MG1655 data next. The same issues arrise in the combined vcf of each caller callig a 'different' variant at the same position but infact its the same variants just displayed differently. (Does snippy belive these are indels?). With this real data the issue is much worse due to the larger number of differences between the two callers making the combined vcf much harder to understand than just looking at them individually. The real data also appear to emphasise what was seen on the simulated data of bcftools finding many more variants compared to snippy.
+bcftools view -v snps -H EcoliK12-MG1655_simulated_part2_bcftools_variants.vcf | awk '{print $2, $4, $5}' > EcoliK12-MG1655_simulated_part2_called_bcftools_snps.txt
+
+comm -12 <(sort NC_037282.1_simulated_snps.txt) <(sort NC_037282.1_part2_called_bcftools_snps.txt) | wc -l
+
+comm -23 <(sort NC_037282.1_simulated_snps.txt) <(sort NC_037282.1_part2_called_bcftools_snps.txt) | wc -l
+
+comm -13 <(sort NC_037282.1_simulated_snps.txt) <(sort NC_037282.1_part2_called_bcftools_snps.txt) | wc -l
+
+comm -12 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simulated_part2_called_bcftools_snps.txt) | wc -l
+
+comm -23 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simulated_part2_called_bcftools_snps.txt) | wc -l
+
+comm -13 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simulated_part2_called_bcftools_snps.txt) | wc -l
+
+The results of these showed something interesting with regards to SNP variant calling using bcftools, the recall was the same with NC_037282.1 showing all 300 SNPs and EcoliK12-MG1655 showing 294 and missing 6 but now neither showed any false positives. This highlights the importance of sequence quality when assessing the precision of variant callers. Upon assesing the vcf files there was no change in the indels identified. After this the recall and precision of the snippy vcf files was assessed based on the same principals as bcftools uising the following code:
+
+bcftools view -v snps -H NC_037282.1_part2_snippy/NC_037282.1_part2_snippy.vcf | awk '{print $2, $4, $5}' > NC_037282.1_snippy_snps.txt
+
+bcftools view -v snps -H EcoliK12-MG1655_simulated_part2_snippy/EcoliK12-MG1655_simulated_part2_snippy.vcf | awk '{print $2, $4, $5}' > EcoliK12-MG1655_simulated_snippy_snps.txt
+
+comm -12 <(sort NC_037282.1_simulated_snps.txt) <(sort NC_037282.1_snippy_snps.txt) | wc -l
+
+comm -23 <(sort NC_037282.1_simulated_snps.txt) <(sort NC_037282.1_snippy_snps.txt) | wc -l
+
+comm -13 <(sort NC_037282.1_simulated_snps.txt) <(sort NC_037282.1_snippy_snps.txt) | wc -l
+
+comm -12 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simulated_snippy_snps.txt) | wc -l
+
+comm -23 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simulated_snippy_snps.txt) | wc -l
+
+comm -13 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simulated_snippy_snps.txt) | wc -l
+
+The results of this was as followed:
+
+NC_037282.1:
+
+Correctly Identified SNPs: 299
+
+Missed SNPs: 1
+
+False Positive SNPs: 0
+
+EcoliK12-MG1655:
+
+Correctly Identified SNPs: 291
+
+Missed SNPs: 9
+
+False Positive SNPs: 0
+
+This shows that snippy had a precision level of 100% but a poorer recall rate compared to bcftools when calling SNPs. With regards to indels, snippy identifed 17 out of 20 in the NC_037282.1 genome, and 19 out of 20 in the simulated EcoliK12-MG1655 dataset, having a much worse recall than bcftools.
+
+After this the percison and recall of the combined vcf was tested, to assess if snippy could identify the SNPs and indels missed by bcftools and vice versa. To do this the trust score were first counted in the combined vcfs using the code below:
+
+grep -c '2 - BOTH' NC_037282.1_combined.vcf
+
+grep -c '1 - BCFTOOLS ONLY' NC_037282.1_combined.vcf
+
+grep -c '1 - SNIPPY ONLY' NC_037282.1_combined.vcf
+
+grep -c '2 - BOTH' EcoliK12-MG1655_simulated_combined.vcf
+
+grep -c '1 - BCFTOOLS ONLY' EcoliK12-MG1655_simulated_combined.vcf
+
+grep -c '1 - SNIPPY ONLY' EcoliK12-MG1655_simulated_combined.vcf
+
+The results were has followed:
+
+NC_037282.1:
+
+Both: 307
+
+bcftools only: 12
+
+snippy only: 9
+
+Total: 328
+
+EcoliK12-MG1655:
+
+Both: 304
+
+bcftools only: 10
+
+snippy only: 6
+
+Total: 320
+
+The combined vcf for EcoliK12-MG1655 had a total of 320 variants exactly the amount simulated, whereas NC_037282.1 contained a total of 328. Based of the data gathered from analysing each variant callers vcf individually there were no false positive SNPs or additional indels identified so whilst EcoliK12-MG1655 having 320 first appears as a good sign NC_037282.1 having 8 more variants than expected makes no logical sense based on the previous data. To test this further both vcf files were visually inspected, upon inspection it is clear snippy vs bcftool can display indels in different formats but lead to the same genomic sequence for example bcftools shows a deletion as:
+
+ref = TGCTGAAAAG 
+
+alt = TG , 
+
+snippy shows the exact same deletion as
+
+ref = TGCTGAAAA
+
+alt = T
+
+both of these represent the exact same deletion but due to differences in format appear as two separate variants in the combined vcf. To account for this in the analysis first the number of unique genomic positions in each combined vcf was counted:
+
+tail -n +2 NC_037282.1_combined.vcf | cut -f2 | sort -u | wc -l
+
+tail -n +2 EcoliK12-MG1655_simulated_combined.vcf | cut -f2 | sort -u | wc -l
+
+This gave 319 for NC_037282.1 and 314 for EcoliK12-MG1655, this intretingly matched the numbers seen when just looking at the bcftools vcf files indicating snippy did not add any of the variants bcftools missed. To confirm if this was true the missed SNPs in EcoliK12-MG1655 were identifed using:
+
+comm -23 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simulated_part2_called_bcftools_snps.txt)
+
+This gave the genomic positions of the SNPs bcftools did not call. These were then checked against the snippy vcf file and found no matches highlighting snippy provided no additional SNP variants. The same was then done for the indels manually, checking the singular missed indel by bcftools for NC_037282.1 this was also missed by snippy. This shows the combined vcf file provides no better precision or recall than just using bcftools alone. Its important to note this was only ran on two simulated datasets so more data would be needed to confirm the validity of this statement. The comparisons of vcf files also showed a need for data normalisation as shown by the same variants being detetced but displayed differenty. This then driectly affects the trust scores which rely on the genome position ref and alt bases to be the same. The trust score also runs into the issue of being not varied enough as true simulated variants will apear as a one as both callers do not agree on it making it more a caller agreement score than a score on biological truth.
+
+Moving onto the real sequencing data the command:
+
+python snippy_bcftools.py EcoliK12-MG1655.fasta SRR25083113_1.fastq.gz SRR25083113_2.fastq.gz
+
+This produced the combined.vcf file which suffered from the same issues as before lack of normalisation mean many variants are given scores of one even though both callers call them just display them differently. 
+
+Once the tool had been ran, comparisons were made to determine if the real datas results matched what was seen in the simulated data. Firstly the number of variants detected by both callers individually was measured:
+
+grep -vc '^#' EcoliK12-MG1655_part2_bcftools_variants.vcf
+
+grep -vc '^#' EcoliK12-MG1655_part2_snippy/EcoliK12-MG1655_part2_snippy.vcf
+
+bcftools: 69924
+
+snippy: 54417
+
+This appears to be consistent with what the simulated data showed, with bcftools detecting more variants than snippy. After this the number of trust scores in the combined vcf was counted using:
+
+grep -c '2 - BOTH' EcoliK12-MG1655_combined.vcf
+
+grep -c '1 - BCFTOOLS ONLY' EcoliK12-MG1655_combined.vcf
+
+grep -c '1 - SNIPPY ONLY' EcoliK12-MG1655_combined.vcf
+
+producing
+
+both: 46385
+
+bcftools only: 23539
+
+snippy only: 8032
+
+Based of this there was a 59.5% agreement but as seen before the lack of normalisation means some variants appear as two seperate records with scores of one. Similarly to the simulation dataset the number of unique genomic positions was counted using:
+
+tail -n +2 EcoliK12-MG1655_combined.vcf | cut -f2 | sort -u | wc -l
+
+producing: 70062
+
+and number of unqique positions counted by both callers:
+
+comm -12 <(grep -v '^#' EcoliK12-MG1655_part2_bcftools_variants.vcf | cut -f2 | sort -u) <(grep -v '^#' EcoliK12-MG1655_part2_snippy/EcoliK12-MG1655_part2_snippy.vcf | cut -f2 | sort -u) | wc -l
+
+producing: 54268
+
+Using this value then pulls the caller agreement upto 77.5%. Its important to note this technique assumes variants at the same position but with different records between the callers are in reality the same variant, whilst as shown on the simulated data this was the case on real data with varying phred quality scores this may not be the case and removing these is removing potentially true biological variation. This further highlights the need for normalisation techniques between these to callers.
+
+From the combined vcf file positions unqiue to bcftools or snippy were idnetifed and then visualised with tview to determine how reliabvle the trust score is:
+
+samtools tview EcoliK12-MG1655_part2_mapped_reads.bam EcoliK12-MG1655.fasta
+
+One genomic position looked at was: 734921. This postion shows a SNP detected by only bcftools. At this position there are 119 mapped nucleotides with 100% of them showing G to A mutations. This shows a good chance of this being true biological mutation however its truth score is only 1 as it was not called by snippy highlighting again these scores are a score of caller agreement not truth. Looking at position 2383531 a insertion deteced by snippy but not bcftools. Here the sequencing depth is much lower with only 38 reads and 25 having the detecetd insertion however despite the more ambiguity of this variant it still recieves the same trust score as the previous idnetifed postiion even though it has less reads agreeing with it showing the inherent issues with such a simple trust scores. To make this score better the addition of sequnce depth could be include in its calcuation. This raises the question as to why snippy missed a variant with so many agreeing reads, this may be down to the high quality thresholds set by snippy and as a result it may exlude variants from low quality mapped reads.
+
+
+
+
+
+
+
+
+
 
 
 
