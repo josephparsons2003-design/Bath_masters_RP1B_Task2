@@ -360,7 +360,7 @@ grep -c '1 - BCFTOOLS ONLY' EcoliK12-MG1655_simulated_combined.vcf
 grep -c '1 - SNIPPY ONLY' EcoliK12-MG1655_simulated_combined.vcf
 ```
 
-The combined VCF for EcoliK12-MG1655 had 320 variants, exactly the number simulated. In contrast, NC_037282.1 contained 328 variants, more than expected. Based on the independent analysis of each variant caller's VCF, no false-positive SNPs or additional indels were identified; so while EcoliK12-MG1655 having 320 first appears to be a good sign, NC_037282.1 having 8 more variants than expected makes no logical sense based on the previous data. To test this further, we visually inspected both VCF files. Upon inspection, it is clear that Snippy can display indels and SNPs in different formats but lead to the same genomic sequence; for example, BCFtools identified a deletion as:
+The combined VCF for EcoliK12-MG1655 had 320 variants, exactly the number simulated. In contrast, NC_037282.1 contained 328 variants, more than expected. Based on the independent analysis of each variant caller's VCF, no false-positive SNPs or additional indels were identified; so while EcoliK12-MG1655 having 320 first appears to be a good sign, NC_037282.1 having 8 more variants than expected makes no logical sense based on the previous data. To test this further, visual inspection of both VCF files was done. Upon inspection, it is clear that Snippy can display indels and SNPs in different formats but lead to the same genomic sequence; for example, BCFtools identified a deletion as:
 
 ref = TGCTGAAAAG 
 
