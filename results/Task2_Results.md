@@ -310,6 +310,7 @@ Moving on from this, the performance of Snippy was then analysed using the same 
 bcftools view -v snps -H NC_037282.1_part2_snippy/NC_037282.1_part2_snippy.vcf | awk '{print $2, $4, $5}' > NC_037282.1_snippy_snps.txt
 
 bcftools view -v snps -H EcoliK12-MG1655_simulated_part2_snippy/EcoliK12-MG1655_simulated_part2_snippy.vcf | awk '{print $2, $4, $5}' > EcoliK12-MG1655_simulated_snippy_snps.txt
+```
 
 After this, the SNPs were then compared to the original reformatted SNP text files using:
 
