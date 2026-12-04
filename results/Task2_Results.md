@@ -38,7 +38,7 @@ The SNP files contained 301 lines, whilst both indel files contained 21 lines. T
 
 This confirmed the expected number of mutations had been recorded, but not whether they had been incorporated into the mutated genome FASTA files.
 
-Following this, indel incorporation was assessed based on the length of the mutated genome using the following equation:
+To do this, indel incorporation was assessed based on the length of the mutated genome using the following equation:
 
 Mutated genome length = Original genome length + Total inserted bases - Total deleted bases
 
