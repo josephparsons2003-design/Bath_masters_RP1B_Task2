@@ -16,7 +16,7 @@ python mutations.py EcoliK12-MG1655_simulated.fasta
 python mutations.py NC_037282.1.fasta
 ```
 
-For each genome, a mutated FASTA file and two text files were generated containing information on SNPs and indels, including their genomic positions, nucleotides and type. 
+For each genome, a mutated FASTA file and two text files were generated containing SNP and indel information, including genomic positions, nucleotides, and type. 
 
 
 
