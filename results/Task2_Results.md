@@ -167,7 +167,7 @@ bcftools mpileup -Ou -f EcoliK12-MG1655_simulated.fasta EcoliK12-MG1655_simulate
 
 The output VCF files were compared against the simulated SNP and indel text files to assess the quality of the called variants.
 
-BCFtools Evaluation:
+### BCFtools Evaluation:
 
 To compare the SNP text files and the VCF files, both were converted into new text files with consistent formatting containing position, reference base and alternative base. This made downstream Unix analysis significantly easier.
 
