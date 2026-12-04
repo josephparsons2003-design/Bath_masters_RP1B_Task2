@@ -314,6 +314,8 @@ This produced the same results as the pipeline for NC_037282.1, showing more evi
 | SNP recall (%) | 100 | 100 | 98 | 98 |
 | Indel recall (%) | 95 | 95 | 100 | 100 |
 
+### Snippy Evaluation
+
 Moving on from this, the performance of Snippy was then analysed using the same techniques as BCFtools; firstly, SNPs were extracted using:
 
 ```bash
@@ -339,6 +341,8 @@ comm -13 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simul
 ```
 
 Snippy, like BCFtools, showed 100% SNP precision on both sets of FASTQ data, further highlighting the role of base quality scores in variant-caller precision. However, the SNP recall was lower, identifying 299 SNPs in NC_037282.1 and 291 in EcoliK12-MG1655. The same applies to indel detection, finding 17 of 20 in NC_037282.1 and 19 of 20 in EcoliK12-MG1655. Overall, BCFtools achieved higher recall than Snippy while maintaining the same precision.
+
+### Combined Evaluation
 
 After independent testing, we assessed the combined VCF files to determine whether combining data from both callers is better than relying on one. To begin the analysis, the new trust scores were assessed using:
 
