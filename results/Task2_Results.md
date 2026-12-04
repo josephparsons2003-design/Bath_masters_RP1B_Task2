@@ -279,7 +279,7 @@ comm -23 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simul
 comm -13 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simulated_part2_called_bcftools_snps.txt) | wc -l
 ```
 
-Adding artificial quality scores improved SNP-calling precision in both genomes. In NC_037282.1, the 3 false-positive SNPs seen in the FASTA data were no longer detected, and the same applied to the 8 seen in the EcoliK12-MG1655 dataset, raising BCFtools precision to 100%. However, the recall stayed the same, with the 6 missing SNPs in EcoliK12-MG1655 still not being identified. Regarding indel detection, there were no observed changes between the FASTA and FASTQ analyses.
+Adding artificial quality scores improved SNP-calling precision in both genomes. In NC_037282.1, the 3 false-positive SNPs seen in the FASTA data were no longer detected, and the same applied to the 8 seen in the EcoliK12-MG1655 dataset, raising BCFtools SNP precision to 100%. However, the recall stayed the same, with the 6 missing SNPs in EcoliK12-MG1655 still not being identified. Regarding indel detection, there were no observed changes between the FASTA and FASTQ analyses.
 
 Because the mutated genome sequence remained the same, we assume that adding base quality scores is affecting variant calling. However, because the FASTQ files were analysed via the pipeline while the FASTA files were analysed independently, the pipeline may be causing these differences. To confirm the validity of this, the NC_037282.1 FASTQ file was run independently in the same workflow as the FASTA using the following code:
 
