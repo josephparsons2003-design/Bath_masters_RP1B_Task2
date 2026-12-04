@@ -474,7 +474,6 @@ One genomic position examined was 734921. Here, a G-to-A mutation was called by 
 | Observed sequencing depth | 119 | 38 |
 | Alternative allele-supporting reads | 119 | 25 |
 | Alternative allele support (%) | 100 | 65.79 |
-| Reads with MAPQ of 60 | 7 | Not assessed |
 | Assigned trust score | 1 | 1 |
 
 Overall, the analysis of the real-world data showed similarities to the simulated data, such as identifying more variants in BCFtools. However, the significantly lower caller agreement suggests the simulated data doesn't capture the complexity of real-world data, such as sequencing errors and low base quality scores. These differences may explain the greater disagreements observed. Future pipeline development should focus on better normalising the outputs of Snippy and BCFtools to enable more reliable comparisons. Future simulation development should focus on making data more realistic, such as including sequencing errors, and then assigning better quality scores. The final conclusion based on the simulated data analysis is that using a combined VCF folder did not provide better precision and recall when compared to just using BCFtools; however, more complex datasets need to be analysed to confirm this.   
