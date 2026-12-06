@@ -1,6 +1,6 @@
-OpenAI ChatGPT was used to support code development and debugging as well as to aid with results markdown formatting and structure.
+OpenAI ChatGPT supported code development and debugging, as well as results markdown formatting and structure.
 
-During code development, ChatGPT provided guidance on Python syntax and troubleshooting errors. It helped run bioinformatics tools such as Snippy. e.g:
+During code development, ChatGPT provided guidance on Python syntax and troubleshooting errors. It helped run bioinformatics tools such as Snippy.
 
 Troubleshooting errors included Python functions not running on command:
 
@@ -31,8 +31,9 @@ ChatGPT was also used for feedback on the structure and formatting of the result
 Input: How to display tables on GitHub Markdown file
 Output: GitHub supports tables directly in Markdown (.md) files using vertical bars (|) to separate columns and hyphens (---) to separate headings from the data.
 
-I wrote the simulation code entirely myself, except for the if __name__ == "__main__": block at the bottom of both scripts. 
-The same applies to the pipeline code; however, ChatGPT also supported developing the code to run Snippy, including adding read group information to the minimap command to make it Snippy-compatible.  
+I independently wrote the simulation code, except for the if __name__ == "__main__": blocks at the bottom of both scripts, which were implemented with guidance from ChatGPT.
 
+I also independently developed the main structure of the pipeline code. However, ChatGPT supported the development of the code required to run Snippy, including adding read group information to the Minimap2 command to ensure compatibility with Snippy.
 
+I take responsibility for the final submitted code, analysis and written evaluation.
 
