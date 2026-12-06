@@ -84,7 +84,7 @@ For both genomes, the observed lengths matched the expected lengths, showing tha
 
 To confirm indels were no longer than 10 base pairs, the indel text files were visually inspected, given the low number present. Upon inspection, no indels were longer than 10 base pairs, as expected.
 
-Finally, to ensure SNPs were different from the reference, e.g. no A to A mutations, the code below was run:
+Finally, to ensure SNPs were different from the reference, e.g. no A-to-A mutations, the code below was run:
 
 ```bash
 awk 'NR > 1 && $2 == $3' NC_037282.1_SNP.txt
@@ -340,11 +340,11 @@ comm -23 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simul
 comm -13 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simulated_snippy_snps.txt) | wc -l
 ```
 
-Snippy, like BCFtools, showed 100% SNP precision on both sets of FASTQ data, further highlighting the role of base quality scores in variant-caller precision. However, the SNP recall was lower, identifying 299 SNPs in NC_037282.1 and 291 in EcoliK12-MG1655. The same applies to indel detection, finding 17 of 20 in NC_037282.1 and 19 of 20 in EcoliK12-MG1655. Overall, BCFtools achieved higher recall than Snippy while maintaining the same precision.
+Snippy, like BCFtools, showed 100% SNP precision on both FASTQ datasets. However, because Snippy could not successfully run FASTA data, the effects of simulated Phred base quality scores could not be determined. Snippy showed lower SNP recall than BCFtools, identifying 299 SNPs in NC_037282.1 and 291 in EcoliK12-MG1655. The same applied to indel detection, finding 17 of 20 in NC_037282.1 and 19 of 20 in EcoliK12-MG1655. Overall, BCFtools achieved higher recall than Snippy while maintaining the same precision; however, this may reflect differences in how each caller displays variants. 
 
 ### Combined Evaluation
 
-After independent testing, we assessed the combined VCF files to determine whether combining data from both callers is better than relying on one. To begin the analysis, the new trust scores were assessed using:
+After independent testing, the combined VCF files were assessed to determine whether combining data from both callers is better than relying on one. To begin the analysis, the new trust scores were assessed using:
 
 ```bash
 grep -c '2 - BOTH' NC_037282.1_combined.vcf
@@ -386,9 +386,9 @@ This gave 319 for NC_037282.1 and 314 for EcoliK12-MG1655; this interestingly ma
 comm -23 <(sort EcoliK12-MG1655_simulated_snps.txt) <(sort EcoliK12-MG1655_simulated_part2_called_bcftools_snps.txt)
 ```
 
-This gave the genomic positions of the SNPs BCFtools did not call. These were then checked against the snippy VCF file and found no matches, indicating that snippy provided no additional SNP variants. The same was done manually for the indels: the single indel missed by bcftools for NC_037282.1 was also missed by snippy. This shows the combined VCF file provides no better precision or recall than just using bcftools alone. This was run only on two simulated datasets, so more data would be needed to confirm this statement. The VCF comparisons also showed a need for data normalisation, as the same variants were detected but displayed differently. This directly affects the trust scores, which rely on the genome position and the ref and alt bases being the same. The trust score also do not look at enough of ther variables affecting variant calling, as true simulated variants will appear as 1 because the callers don't agree on them, making it more of a caller-agreement score than a score on biological truth.
+This gave the genomic positions of the SNPs BCFtools did not call. These positions were then checked against the Snippy VCF file and found no matches, indicating that Snippy provided no additional SNP variants. The same was done manually for the indels: the single indel missed by bcftools for NC_037282.1 was also missed by Snippy. This shows the combined VCF file provides no better precision or recall than just using bcftools alone. This was run only on two simulated datasets, so more data would be needed to confirm this statement. The VCF comparisons also showed a need for data normalisation, as the same variants were detected but displayed differently, as shown below. This directly affects the trust scores, which rely on the genome position and the ref and alt bases being the same. The trust score also does not account for enough of the other variables affecting variant calling; true simulated variants will appear as 1 because the callers don't agree on them, making it more of a caller-agreement score than a score on biological truth.
 
-Another reason Snippy may show fewer variants than BCFtools is how it displays them. For example, Snippy may combine multiple SNPs into one record (e.g., showing GCCA to ACCC), whereas BCFtools represents this as two records (G to A and A to C). As a result, this may have affected SNP recall, as combined SNPs would be discarded. Future pipelines need improved variant normalisation to enable better comparisons between callers.
+An example of a difference in variant representation is Snippy combining multiple SNPs into one record. Showing GCCA to ACCC, whereas BCFtools represents this as two records: G to A and A to C. As a result, this may have affected SNP recall, as combined SNPs would be discarded. Future pipelines need improved variant normalisation to enable better comparisons between callers.
 
 
 ### Table 3. Comparison of individual and combined variant-caller performance
@@ -458,7 +458,7 @@ This found 70,062 unique positions, then identified the number of unique positio
 comm -12 <(grep -v '^#' EcoliK12-MG1655_part2_bcftools_variants.vcf | cut -f2 | sort -u) <(grep -v '^#' EcoliK12-MG1655_part2_snippy/EcoliK12-MG1655_part2_snippy.vcf | cut -f2 | sort -u) | wc -l
 ```
 
-This found 54,268 shared genomic positions and then calculated position-based agreement. Using this value, the caller agreement rises to 77.5%. This suggests that much of the disagreement stems from differences in data representation rather than true variant differences. However, comparing by genomic position introduces several limitations. First, different mutations may have been called at the same position; measuring this way assumes they are the same variant, which may not be true. Second, indels may be called at different positions; therefore, genomic position alone cannot determine caller equivalence. This shows a need for improved normalisation within the pipeline before combining the VCF files.
+This found 54,268 shared genomic positions and then calculated position-based agreement. Using this value, the caller agreement rises to 77.5%. This suggests that differences in how the variants are represented can contribute to this disagreement. However, comparing by genomic position introduces several limitations. Firstly, different mutations may have been called at the same position; measuring this way assumes they are the same variant, which may not be true. Secondly, the same indels may be called at different positions; therefore, genomic position alone cannot determine caller equivalence. As a result, variant equivalence cannot be determined, but this provides further evidence for improved normalisation within the pipeline before combining the VCF files.
 
 ### Table 4. Caller agreement across simulated and real datasets
 
@@ -479,9 +479,9 @@ To determine the quality of the trust scores on the real data, variants unique t
 samtools tview EcoliK12-MG1655_part2_mapped_reads.bam EcoliK12-MG1655.fasta
 ```
 
-One genomic position examined was 734921. Here, a G-to-A mutation was called by BCFtools. Visual inspection of the alignment found a depth of 119 reads, all showing this alternative nucleotide. Despite the high sequencing depth at this position, its trust score is 1 because only BCFtools identified it. Visual inspection of the Snippy VCF file shows no mutations near or around this variant, indicating that the lack of a record is not due to differences in variant representation. This may be due to Snippy's higher quality thresholds compared with BCFtools. For a variant called by Snippy but not BCFtools, an insertion at position 2383531 was used. Inspecting this location with tview, we see 38 reads covering it, with 25 supporting the insertion. Once again, because only one caller reported it, it receives a score of 1. So, despite differences in sequence depth and the percentage of reads supporting this variant, they both receive the same score. This shows that the current trust score is more of a caller-agreement score than evidence that a mutation is accurate, as it does not account for base quality scores or sequencing depth. 
+One genomic position examined was 734921. Here, a G-to-A mutation was called by BCFtools. Visual inspection of the alignment found a depth of 119 reads, all showing this alternative nucleotide. Despite the high sequencing depth at this position, its trust score is 1 because only BCFtools identified it. Visual inspection of the Snippy VCF file shows no mutations near or around this variant, indicating that the lack of a record is not due to differences in variant representation. This may be due to Snippy's higher quality thresholds compared with BCFtools. For a variant called by Snippy but not BCFtools, an insertion at position 2383531 was used. Inspecting this location with tview, shows 38 reads covering it, with 25 supporting the insertion. Once again, because only one caller reported it, it receives a score of 1. So, despite differences in sequence depth and the percentage of reads supporting this variant, they both receive the same score. This shows that the current trust score is more of a caller-agreement score than evidence that a mutation is accurate. 
 
-Focusing on positions with a score of two, position 539020 was selected from the combined VCF. At position 539020, a large deletion was called; 100% of reads (56) agreed, and it has a high trust score, indicating high confidence in the called variant. However, as seen at position 734281, 100% of reads supported the called variant, but it received a trust score of 1. This shows that trust score alone is not enough to determine confidence in a variant; additional variables, such as mapping quality and sequencing depth, need to be considered. 
+Focusing on positions with a score of 2, position 539020 was selected from the combined VCF. At position 539020, a large deletion was called; 100% of reads (56) agreed, and it has a high trust score, indicating high confidence in the called variant. However, as seen at position 734921, 100% of reads supported the called variant, but it received a trust score of 1. This shows that trust score alone is not enough to determine confidence in a variant; additional variables, such as mapping quality and sequencing depth, need to be considered. 
 
 ### Table 5. Evaluation of trust scores using selected variants
 
@@ -496,7 +496,16 @@ Focusing on positions with a score of two, position 539020 was selected from the
 
 ## 3. Limitations and Future Work
 
-Overall, the real-world data analysis showed similarities to the simulated data, such as identifying more variants in BCFtools. However, the significantly lower caller agreement suggests the simulated data doesn't capture the complexity of real-world data, such as sequencing errors and low base quality scores. These differences may explain the greater disagreements observed. Future pipeline development should focus on better normalising Snippy and BCFtools outputs to enable more reliable comparisons. Future simulation development should focus on making data more realistic, such as by including sequencing errors and assigning better quality scores. Based on the simulated data analysis, using a combined VCF file did not show observed improvements in precision or recall compared with using BCFtools alone; however, more complex datasets need to be analysed to confirm this.   
+In conclusion, the pipeline successfully aligned sequencing reads to a reference genome, identified variants using BCFtools and Snippy, and combined their outputs into one file with trust scores. Evaluation of the two simulated genomes showed that both callers achieve high SNP precision and recall, with BCFtools having a slight advantage. Combining the VCF files did not appear to improve precision or recall compared to using BCFtools alone. One of the main limitations of the pipeline was differences in how the two callers represent variants, which led to duplicate records in the combined VCF file and could affect the calculated recall and precision. Future pipelines should normalise the two output VCFs before combining them to counteract this.
+
+The simulated datasets also cannot capture the complexity of real data, such as sequencing error, variable base quality scores, and paired-end reads. This may explain why, when the pipeline was applied to real data, there was a large drop-off in the percentage of caller agreement. Future simulation code could add more realistic variables to enable a more realistic comparison of the different variant callers.
+
+Another important avenue for future work is to test different mapping software. Here, only minimap2 was used, so missing SNPs and indels may be due to mapping errors rather than variant-calling errors. For example, include the mapping software BWA, which is built into Snippy, to not only analyse the quality of variant callers but also mappers.
+
+Analysis of trust scores on real-world data further showed that this scoring system represents caller agreement, not variant accuracy. To improve this system, incorporate additional factors, such as sequencing depth and base quality scores.
+
+Overall, while combining the two variant caller outputs did not improve variant detection, it provided value for comparing the two variant callers. To confirm whether combining the two truly does not improve data analysis, the pipeline should be applied to more datasets with increasing complexity and variation in key factors such as read length and sequencing depth. 
+
 
 
 
