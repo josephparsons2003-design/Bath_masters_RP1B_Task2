@@ -2,6 +2,11 @@ OpenAI ChatGPT was used to support code development and debugging as well as to 
 
 During code development, ChatGPT provided guidance on Python syntax and troubleshooting errors. It helped run bioinformatics tools such as Snippy. e.g:
 
+Troubleshooting errors included Python functions not running on command:
+
+Input: how to get functions to run on command line
+Output: To run a Python function directly from the command line, you need to include an if __name__ == "__main__": block at the bottom of your Python script.
+
 Input: Arguments to run Snippy
 Output: 
 Argument	Purpose
@@ -19,12 +24,14 @@ Output: Suggested using Seqtk to convert the simulated reads to FASTQ format wit
 ChatGPT was also used to suggest Unix commands for code validation. e.g:
 
 Input: Explain the comm command
-Output: Explained that the command displays entries shared between two sorted files.
+Output: The command displays entries shared between two sorted files.
 
-ChatGPT was also used for feedback on the structure and formatting of the results markdown file e.g: 
+ChatGPT was also used for feedback on the structure and formatting of the results Markdown file, e.g: 
 
-Input: How to display tables
+Input: How to display tables on GitHub Markdown file
 Output: GitHub supports tables directly in Markdown (.md) files using vertical bars (|) to separate columns and hyphens (---) to separate headings from the data.
+
+The simulation code is entirely written by me, except for the if __name__ == "__main__": at the bottom of both scripts. 
 
 
 
