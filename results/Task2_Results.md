@@ -1,5 +1,16 @@
 # Task 2 - Simulation and Pipeline Results and Evaluation:
 
+## Versions
+
+| Software | Version 
+|---|---|
+| Python | 3.12.3 | 
+| Minimap2 | 2.28 | 
+| SAMtools | 1.20 | 
+| BCFtools | 1.21 | 
+| Snippy | 4.6.0 | 
+| Seqtk | 1.4 | 
+
 ## 1. Simulation
 
 ### Mutations:
