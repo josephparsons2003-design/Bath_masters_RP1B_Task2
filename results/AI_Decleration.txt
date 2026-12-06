@@ -31,7 +31,7 @@ ChatGPT was also used for feedback on the structure and formatting of the result
 Input: How to display tables on GitHub Markdown file
 Output: GitHub supports tables directly in Markdown (.md) files using vertical bars (|) to separate columns and hyphens (---) to separate headings from the data.
 
-The simulation code is entirely written by me, except for the if __name__ == "__main__": at the bottom of both scripts. 
+I wrote the simulation code entirely myself, except for the if __name__ == "__main__": block at the bottom of both scripts. The same applies to the pipeline code; however, ChatGPT also supported developing the code to run Snippy, including adding read group information to the minimap command to make it Snippy-compatible.  
 
 
 
