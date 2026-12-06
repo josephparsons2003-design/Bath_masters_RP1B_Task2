@@ -430,7 +430,7 @@ grep -vc '^#' EcoliK12-MG1655_part2_snippy/EcoliK12-MG1655_part2_snippy.vcf
 
 BCFtools called 69,924 variants, whereas Snippy only identified 54,417.
 
-This appears to be consistent with what the simulated data showed, with bcftools detecting more variants than snippy. More variants detected does not mean better detection; however, additional variants may have lower-threshold quality parameters, be false positives, or, as shown in the simulated data, reflect different variant representation.
+This appears to be consistent with what the simulated data showed, with BCFtools detecting more variants than Snippy. Detecting more variants does not necessarily mean better-quality detection as additional variants may have lower-threshold quality parameters, be false positives, or, as shown in the simulated data, reflect different variant representation.
 
 After this, the number of trust scores in the combined VCF was counted using:
 
