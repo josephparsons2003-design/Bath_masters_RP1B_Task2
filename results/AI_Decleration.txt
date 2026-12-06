@@ -1,0 +1,30 @@
+OpenAI ChatGPT was used to support code development and debugging as well as to aid with results markdown formatting and structure.
+
+During code development, ChatGPT provided guidance on Python syntax and troubleshooting errors. It helped run bioinformatics tools such as Snippy. e.g:
+
+Input: Arguments to run Snippy
+Output: 
+Argument	Purpose
+--ref	Reference genome
+--bam	Previously aligned reads
+--outdir	Output directory
+--prefix	Output filename prefix
+--rgid	Read group identifier
+--basequal 0	Sets minimum base quality threshold to zero
+--force	Allows existing output to be overwritten
+
+Input: How to convert a FASTA file to FASTQ
+Output: Suggested using Seqtk to convert the simulated reads to FASTQ format with artificial base quality scores.
+
+ChatGPT was also used to suggest Unix commands for code validation. e.g:
+
+Input: Explain the comm command
+Output: Explained that the command displays entries shared between two sorted files.
+
+ChatGPT was also used for feedback on the structure and formatting of the results markdown file e.g: 
+
+Input: How to display tables
+Output: GitHub supports tables directly in Markdown (.md) files using vertical bars (|) to separate columns and hyphens (---) to separate headings from the data.
+
+
+
